@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#292318">
+  <meta name="description" content="An interactive lock-screen preview with Apple’s 4K Golden Gate Sunset wallpaper.">
+  <title>Golden Gate · Lock Screen</title>
+  <link rel="stylesheet" href="./screen.css">
+  <script src="./screen.js" defer></script>
+</head>
+<body>
+  <main class="scene" id="scene" data-mode="locked" aria-label="Golden Gate lock-screen preview">
+    <video class="wallpaper" id="wallpaper" src="./golden-gate-sunset-4k.mp4" poster="./golden-gate-sunset-poster.webp" width="3840" height="2160" muted loop playsinline preload="auto" aria-hidden="true"></video>
+    <div class="veil" aria-hidden="true"></div>
+
+    <div class="interface">
+      <header class="topbar">
+        <div class="tools" role="group" aria-label="Preview controls">
+          <button class="tool" type="button" id="play-wallpaper" aria-label="Play wallpaper" title="Play wallpaper" hidden>
+            <span class="icon icon-play" aria-hidden="true"></span>
+          </button>
+          <button class="tool" type="button" id="fullscreen" aria-label="Enter Full Screen" aria-keyshortcuts="F" title="Enter Full Screen (F)">
+            <span class="icon icon-fullscreen" aria-hidden="true"></span>
+          </button>
+        </div>
+        <div class="lock-status" id="lock-status" role="group" aria-label="Lock-screen status">
+          <span class="input-source" role="img" aria-label="Demo input source ABC" title="Demo input source ABC">ABC</span>
+          <span class="battery-symbol" id="battery-symbol" role="img" aria-label="Demo battery 80%" title="Demo battery 80%">
+            <span aria-hidden="true"></span>
+          </span>
+          <span class="network-symbol" id="network-symbol" role="img" aria-label="Network connected" title="Network connected">
+            <span aria-hidden="true"></span>
+          </span>
+        </div>
+      </header>
+
+      <section class="clock" id="clock" aria-label="Local date and time">
+        <time class="date" id="date" lang="zh-CN"></time>
+        <time class="hour" id="hour"></time>
+      </section>
+
+      <footer class="bottom">
+        <button class="account" id="account" type="button" aria-haspopup="dialog" aria-controls="profile-dialog" aria-label="Edit photo and name · Administrator" title="Edit photo and name">
+          <span class="avatar" aria-hidden="true">
+            <span class="icon icon-user"></span>
+            <img class="avatar-photo" id="account-photo" alt="" hidden>
+          </span>
+          <span class="account-name" id="account-name">Administrator</span>
+        </button>
+        <button class="glass lock-action" type="button" id="toggle-lock" aria-keyshortcuts="Enter" title="按回车键继续">
+          <span class="icon icon-unlock" id="action-icon" aria-hidden="true"></span>
+          <span id="action-label" lang="zh-CN">触控 ID 或输入密码</span>
+        </button>
+      </footer>
+    </div>
+
+    <dialog class="profile-dialog" id="profile-dialog" aria-labelledby="profile-heading">
+      <form class="profile-form" id="profile-form">
+        <h2 id="profile-heading">Edit Lock Screen Profile</h2>
+        <div class="profile-photo-row">
+          <span class="avatar" aria-hidden="true">
+            <span class="icon icon-user"></span>
+            <img class="avatar-photo" id="profile-preview" alt="" hidden>
+          </span>
+          <div class="profile-photo-actions">
+            <button class="profile-button" id="choose-photo" type="button">Choose Photo</button>
+            <button class="profile-button" id="remove-photo" type="button" hidden>Use System Photo</button>
+          </div>
+          <input id="profile-file" type="file" accept="image/*" hidden>
+        </div>
+        <label class="profile-field" for="profile-nickname">
+          <span>Display Name</span>
+          <input id="profile-nickname" type="text" placeholder="Administrator" autocomplete="off" autofocus>
+        </label>
+        <p class="profile-feedback" id="profile-feedback" role="status"></p>
+        <div class="profile-actions">
+          <button class="profile-button" id="cancel-profile" type="button">Cancel</button>
+          <button class="profile-button profile-save" id="save-profile" type="submit">Save</button>
+        </div>
+      </form>
+    </dialog>
+
+    <p class="announcement" id="status" role="status"></p>
+    <p class="toast" id="toast" role="status" hidden></p>
+  </main>
+</body>
+</html>
