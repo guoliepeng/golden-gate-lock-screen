@@ -4,14 +4,14 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#292318">
-  <meta name="description" content="An interactive lock-screen preview with Apple’s 4K Golden Gate Sunset wallpaper.">
+  <meta name="description" content="An interactive lock-screen preview with Apple’s 4K Golden Gate wallpapers.">
   <title>Golden Gate · Lock Screen</title>
   <link rel="stylesheet" href="./screen.css">
   <script src="./screen.js" defer></script>
 </head>
 <body>
   <main class="scene" id="scene" data-mode="locked" aria-label="Golden Gate lock-screen preview">
-    <video class="wallpaper" id="wallpaper" src="./golden-gate-sunset-4k.mp4" poster="./golden-gate-sunset-poster.webp" width="3840" height="2160" muted loop playsinline preload="auto" aria-hidden="true"></video>
+    <video class="wallpaper" id="wallpaper" poster="./golden-gate-sunset-poster.webp" width="3840" height="2160" muted loop playsinline preload="auto" aria-hidden="true"></video>
     <div class="veil" aria-hidden="true"></div>
 
     <div class="interface">
@@ -19,6 +19,9 @@
         <div class="tools" role="group" aria-label="Preview controls">
           <button class="tool" type="button" id="play-wallpaper" aria-label="Play wallpaper" title="Play wallpaper" hidden>
             <span class="icon icon-play" aria-hidden="true"></span>
+          </button>
+          <button class="tool" type="button" id="change-wallpaper" aria-label="Change wallpaper" title="Change wallpaper" aria-haspopup="dialog" aria-controls="wallpaper-dialog">
+            <span class="icon icon-landscape" aria-hidden="true"></span>
           </button>
           <button class="tool" type="button" id="fullscreen" aria-label="Enter Full Screen" aria-keyshortcuts="F" title="Enter Full Screen (F)">
             <span class="icon icon-fullscreen" aria-hidden="true"></span>
@@ -79,6 +82,33 @@
           <button class="profile-button profile-save" id="save-profile" type="submit">Save</button>
         </div>
       </form>
+    </dialog>
+
+    <dialog class="profile-dialog wallpaper-dialog" id="wallpaper-dialog" aria-labelledby="wallpaper-heading">
+      <div class="profile-form">
+        <h2 id="wallpaper-heading">Wallpaper</h2>
+        <div class="wallpaper-options" role="group" aria-label="Golden Gate wallpapers">
+          <button class="wallpaper-option" type="button" data-wallpaper="sunset" aria-pressed="true">
+            <img src="./golden-gate-sunset-poster.webp" width="320" height="180" alt="" loading="lazy">
+            <span>Golden Gate Sunset</span>
+          </button>
+          <button class="wallpaper-option" type="button" data-wallpaper="day" aria-pressed="false">
+            <img src="./golden-gate-day-poster.webp" width="320" height="180" alt="" loading="lazy">
+            <span>Golden Gate Day</span>
+          </button>
+          <button class="wallpaper-option" type="button" data-wallpaper="evening" aria-pressed="false">
+            <img src="./golden-gate-evening-poster.webp" width="320" height="180" alt="" loading="lazy">
+            <span>Golden Gate Evening</span>
+          </button>
+          <button class="wallpaper-option" type="button" data-wallpaper="night" aria-pressed="false">
+            <img src="./golden-gate-night-poster.webp" width="320" height="180" alt="" loading="lazy">
+            <span>Golden Gate Night</span>
+          </button>
+        </div>
+        <form class="profile-actions" method="dialog">
+          <button class="profile-button" type="submit">Close</button>
+        </form>
+      </div>
     </dialog>
 
     <p class="announcement" id="status" role="status"></p>
