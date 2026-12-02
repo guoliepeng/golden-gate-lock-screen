@@ -22,6 +22,8 @@ const hour = document.querySelector("#hour");
 const lock = document.querySelector("#toggle-lock");
 const actionIcon = document.querySelector("#action-icon");
 const actionLabel = document.querySelector("#action-label");
+const unlockHint = document.querySelector("#unlock-hint");
+const unlockFeedback = document.querySelector("#unlock-feedback");
 const fullscreen = document.querySelector("#fullscreen");
 const status = document.querySelector("#status");
 const toast = document.querySelector("#toast");
@@ -46,7 +48,7 @@ const wallpaperKey = "golden-gate-lock-wallpaper";
 const embeddedWallpapers = new Map();
 const defaultName = "Administrator";
 const localPreview = location.protocol === "http:" && location.hostname === "127.0.0.1";
-const unlockLabel = localPreview ? "触控 ID 或输入密码" : "打开本地预览";
+const unlockLabel = actionLabel.textContent;
 let systemPhoto = null;
 let nativeSession;
 let profile = readProfile();
@@ -222,13 +224,30 @@ async function updateWallpaper() {
   }
 }
 
+function showUnlockFeedback(message) {
+  unlockFeedback.textContent = message;
+  unlockFeedback.hidden = !message;
+}
+
+function setUnlockOpen(open) {
+  lock.toggleAttribute("data-unlock-open", open);
+  unlockHint.hidden = !open;
+  actionLabel.textContent = open ? "输入密码" : unlockLabel;
+  if (open) {
+    lock.setAttribute("aria-describedby", "unlock-hint");
+  } else {
+    lock.removeAttribute("aria-describedby");
+  }
+}
+
 function setMode(mode) {
   const unlocked = mode === "unlocked";
   scene.dataset.mode = mode;
   clock.setAttribute("aria-hidden", String(unlocked));
   actionIcon.className = unlocked ? "icon icon-lock" : "icon icon-unlock";
   account.hidden = unlocked;
-  actionLabel.textContent = unlocked ? "Lock Screen" : unlockLabel;
+  setUnlockOpen(false);
+  if (unlocked) actionLabel.textContent = "Lock Screen";
   actionLabel.lang = unlocked ? "en" : "zh-CN";
   status.textContent = unlocked ? "Unlocked" : "Locked";
   updateWallpaper();
@@ -239,14 +258,20 @@ async function toggleLock() {
     setMode("locked");
     return;
   }
+  if (lock.disabled) return;
+  if (!lock.hasAttribute("data-unlock-open")) {
+    showUnlockFeedback("");
+    setUnlockOpen(true);
+    return;
+  }
   if (!localPreview) {
     location.assign("http://127.0.0.1:8765/");
     return;
   }
-  if (lock.disabled) return;
 
   lock.disabled = true;
-  actionLabel.textContent = "等待 macOS 验证…";
+  lock.setAttribute("aria-busy", "true");
+  let feedback = "";
   try {
     let session = await nativeSession;
     if (!session) {
@@ -254,7 +279,7 @@ async function toggleLock() {
       session = await nativeSession;
     }
     if (!session) {
-      showToast("Start the local preview to use macOS authentication.");
+      feedback = "无法连接 macOS 验证服务，请重试。";
       return;
     }
     const response = await fetch("/api/unlock", {
@@ -264,18 +289,18 @@ async function toggleLock() {
     const { status: result } = await response.json();
     if (response.ok && result === "verified" && scene.dataset.mode === "locked") {
       setMode("unlocked");
-    } else if (result === "denied") {
-      showToast("Authentication was cancelled or declined.");
     } else if (result === "busy") {
-      showToast("A macOS authentication prompt is already open.");
-    } else {
-      showToast("macOS authentication is unavailable right now.");
+      feedback = "macOS 验证窗口已打开，请在该窗口继续。";
+    } else if (result !== "denied") {
+      feedback = "暂时无法使用 macOS 验证，请重试。";
     }
   } catch {
-    showToast("The local preview could not reach macOS authentication.");
+    feedback = "无法连接 macOS 验证服务，请重试。";
   } finally {
     lock.disabled = false;
-    if (scene.dataset.mode !== "unlocked") actionLabel.textContent = unlockLabel;
+    lock.removeAttribute("aria-busy");
+    if (scene.dataset.mode === "locked") setUnlockOpen(false);
+    showUnlockFeedback(feedback);
   }
 }
 
@@ -377,6 +402,8 @@ document.addEventListener("keydown", (event) => {
     toggleFullscreen();
   } else if (event.key === "Escape" && scene.dataset.mode === "unlocked") {
     setMode("locked");
+  } else if (event.key === "Escape" && !lock.disabled && lock.hasAttribute("data-unlock-open")) {
+    setUnlockOpen(false);
   } else if (event.key === "Enter" && !(event.target instanceof HTMLButtonElement)) {
     event.preventDefault();
     toggleLock();
@@ -395,7 +422,6 @@ window.addEventListener("offline", updateNetwork);
 updateNetwork();
 initializeBattery();
 renderProfile();
-actionLabel.textContent = unlockLabel;
 nativeSession = loadNativeSession();
 wallpaper.muted = true;
 updateClock();
